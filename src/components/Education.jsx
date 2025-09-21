@@ -1,11 +1,47 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { BookOpen } from 'lucide-react';
+import SectionHeader from './SectionHeader';
 
-// A new card-based component for displaying each education entry
 const EducationCard = ({ year, title, institution, description, icon, animationDelay }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const ref = useRef(null);
+
+  // This effect sets up the Intersection Observer
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // When the element is in view, set isVisible to true
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(entry.target); // Stop observing once it's visible
+        }
+      },
+      {
+        threshold: 0.1, // Trigger when 10% of the item is visible
+      }
+    );
+
+    if (ref.current) {
+      observer.observe(ref.current);
+    }
+
+    return () => {
+      if (ref.current) {
+        observer.unobserve(ref.current);
+      }
+    };
+  }, []);
+
   return (
     <div
-      className="education-card bg-gray-900 border border-gray-700 rounded-lg p-6 w-full sm:w-2/3 md:w-1/2 lg:max-w-md flex-shrink-0"
+      ref={ref}
+      // Base classes for opacity, transition, and hover effects
+      className={`
+        bg-gray-900 border border-gray-700 rounded-lg p-6 w-full sm:w-2/3 md:w-1/2 lg:max-w-md flex-shrink-0 
+        opacity-0 transition-all duration-500
+        hover:scale-105 hover:border-red-500
+        ${isVisible ? 'animate-scaleIn opacity-100' : ''}
+      `}
       style={{ animationDelay }}
     >
       <div className="flex items-start mb-4">
@@ -25,8 +61,8 @@ const EducationCard = ({ year, title, institution, description, icon, animationD
   );
 };
 
+// The main Education component remains largely the same
 export default function Education() {
-  // Data extracted directly from your resume
   const educationData = [
     {
       year: '2025',
@@ -45,45 +81,20 @@ export default function Education() {
   ];
 
   return (
-    <>
-      {/* CSS for the fade-in-up animation */}
-      <style>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .education-card {
-          opacity: 0; /* Start hidden */
-          animation: fadeInUp 0.6s ease-out forwards;
-        }
-      `}</style>
-
-      <section className="bg-black text-white p-4 sm:p-8 font-sans overflow-hidden">
-        <div className="container mx-auto max-w-6xl">
-          <div className="text-center mb-20">
-              <h2 className="text-sm uppercase font-bold text-red-500 tracking-widest">Education</h2>
-              <h1 className="text-5xl font-bold mt-2">My Qualifications</h1>
-          </div>
-          
-          {/* Horizontal layout for the education cards */}
-          <div className="flex flex-col md:flex-row justify-center items-stretch gap-8">
-            {educationData.map((item, index) => (
-              <EducationCard
-                key={index}
-                {...item}
-                animationDelay={`${index * 0.2}s`}
-              />
-            ))}
-          </div>
+    <section id="education" className="bg-black text-white py-20 font-sans overflow-hidden">
+      <div className="container mx-auto max-w-6xl px-4">
+        <SectionHeader subtitle="Education" title="MY QUALIFICATIONS" />
+        
+        <div className="flex flex-col md:flex-row justify-center items-stretch gap-8">
+          {educationData.map((item, index) => (
+            <EducationCard
+              key={index}
+              {...item}
+              animationDelay={`${index * 0.5}s`}
+            />
+          ))}
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
-

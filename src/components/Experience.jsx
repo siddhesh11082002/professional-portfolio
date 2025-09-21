@@ -1,63 +1,88 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Briefcase, Code } from 'lucide-react';
-
+import SectionHeader from './SectionHeader';
 
 const TimelineItem = ({ year, title, company, description, icon, alignment }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    // ... intersection observer logic remains the same
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    const currentRef = ref.current;
+    if (currentRef) observer.observe(currentRef);
+    return () => {
+      if (currentRef) observer.unobserve(currentRef);
+      observer.disconnect();
+    };
+  }, []);
+
   const isLeftAligned = alignment === 'left';
 
   const contentBlock = (
-    <div className={`w-full md:w-1/2 ${isLeftAligned ? 'md:text-right' : 'md:text-left'}`}>
+    <div className={isLeftAligned ? 'text-right' : 'text-left'}>
       <h3 className="text-xl font-bold text-white">{title}</h3>
       <p className="text-md font-medium text-gray-400 mb-2">{company}</p>
       <p className="text-sm text-gray-500 leading-relaxed">{description}</p>
     </div>
   );
 
-  // Year block, styled to stand out as in the prototype
   const yearBlock = (
-    <div className={`w-full md:w-1/2 ${isLeftAligned ? 'md:text-left' : 'md:text-right'}`}>
+    <div className={isLeftAligned ? 'text-left' : 'text-right'}>
       <span className="text-4xl font-bold text-gray-600">{year}</span>
     </div>
   );
 
   return (
-    <div className="mb-12 flex flex-col md:flex-row items-center w-full">
-      {/* On desktop, show year and content on opposite sides */}
-      {isLeftAligned ? (
-        <>
-          <div className="hidden md:flex w-1/2 justify-end pr-8">{contentBlock}</div>
-          <div className="hidden md:flex w-1/2 justify-start pl-8">{yearBlock}</div>
-        </>
-      ) : (
-        <>
-          <div className="hidden md:flex w-1/2 justify-end pr-8">{yearBlock}</div>
-          <div className="hidden md:flex w-1/2 justify-start pl-8">{contentBlock}</div>
-        </>
-      )}
+    <div
+      ref={ref}
+      className={`relative flex justify-center mb-12 transition-opacity duration-700 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+    >
+      {/* --- DESKTOP LAYOUT --- */}
+      {/* This container is now positioned with z-10 to sit above the icon */}
+      <div className="hidden md:flex items-center w-full relative z-10">
+        {isLeftAligned ? (
+          <>
+            <div className="w-1/2 pr-8">{contentBlock}</div>
+            <div className="w-1/2 pl-8">{yearBlock}</div>
+          </>
+        ) : (
+          <>
+            <div className="w-1/2 pr-8">{yearBlock}</div>
+            <div className="w-1/2 pl-8">{contentBlock}</div>
+          </>
+        )}
+      </div>
 
-      {/* The central icon marker */}
-      <div className="absolute left-1/2 -translate-x-1/2 z-10 flex items-center justify-center w-14 h-14 bg-gray-700 rounded-full ring-8 ring-black shrink-0">
+      {/* The central icon marker is now positioned at z-0, behind the text */}
+      <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 z-0 items-center justify-center w-14 h-14 bg-gray-700 rounded-full ring-8 ring-black">
         {icon}
       </div>
 
-      {/* Mobile view: A single column layout */}
+      {/* --- Mobile View --- */}
       <div className="md:hidden w-full p-4 bg-gray-800 rounded-lg border border-gray-700 shadow-sm">
         <time className="mb-1 text-2xl font-bold text-gray-600">{year}</time>
-        {contentBlock}
+        <div className="text-left">{contentBlock}</div>
       </div>
     </div>
   );
 };
 
-
-// The main component for displaying Experience and Projects
+// --- Main Component (no changes) ---
 export default function ExperienceProjects() {
-  // Data extracted directly from your resume
-  const experienceData = [
+   const experienceData = [
     {
       year: '2025',
       title: 'Freelance Web Developer',
-      company: 'Client : KRPS , sawantwadi.',
+      company: 'Client: KRPS, Sawantwadi',
       description: 'Engineered and deployed two responsive, client-facing websites (Konkan Railway Pravasi Sanghatna & Akhand KR Pravasi Samiti) from the ground up using React, actively serving a community of over 10,000 passengers.',
       icon: <Briefcase className="w-6 h-6 text-red-500" />,
     },
@@ -78,22 +103,20 @@ export default function ExperienceProjects() {
   ];
 
   return (
-    <section className="bg-black text-white p-4 sm:p-8 font-sans">
-      <div className="container mx-auto max-w-6xl">
-        <div className="text-center mb-20">
-            <h2 className="text-sm uppercase font-bold text-red-500 tracking-widest">Experience</h2>
-            <h1 className="text-5xl font-bold mt-2">Work & Projects</h1>
-        </div>
-        
-        <div className="relative">
-           {/* The vertical timeline bar */}
-           <div className="hidden md:block absolute w-1 h-full bg-gray-700 left-1/2 transform -translate-x-1/2"></div>
-           {experienceData.map((item, index) => (
-            <TimelineItem key={index} {...item} alignment={index % 2 === 0 ? 'left' : 'right'} />
+    <section className="bg-black text-white py-20 font-sans">
+      <div className="container mx-auto max-w-6xl px-4">
+        <SectionHeader subtitle="Experience" title="Work & Projects" />
+        <div className="relative mt-12">
+          <div className="hidden md:block absolute w-1 h-full bg-gray-700 left-1/2 transform -translate-x-1/2"></div>
+          {experienceData.map((item, index) => (
+            <TimelineItem
+              key={item.title}
+              {...item}
+              alignment={index % 2 === 0 ? 'left' : 'right'}
+            />
           ))}
         </div>
       </div>
     </section>
   );
 }
-

@@ -1,12 +1,19 @@
 import React from 'react'
-import Page1 from './pages/Page1'
-import Header from './components/Header'
+
+import Header from './components/Header.jsx'
+import Hero from './components/Hero.jsx'
+import About from './components/About.jsx'
+import Contact from './components/Contact.jsx'
+import Skills from './components/Skills.jsx'
 
 const App = () => {
   return (
     <>
       <Header/>
-      <Page1/>
+      <Hero/>
+      <About/>
+      <Skills/>
+      <Contact/>
     </>
   )
 }

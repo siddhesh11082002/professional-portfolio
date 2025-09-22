@@ -18,8 +18,8 @@ const App = () => {
       <Hero/>
       <About/>
       <Education/>
-      <Skills/>
       <ExperienceProjects/>
+      <Skills/>
       <Services/>
       <Portfolio/>
       <Contact/>

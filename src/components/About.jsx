@@ -29,7 +29,7 @@ const About = () => {
             {/* Wrapper for the two new buttons */}
             <div className="flex space-x-4 mt-8">
               <a 
-                href="/siddhesh-cv.pdf" // IMPORTANT: Replace with the actual path to your CV
+                href="/general_Resume.pdf" //D:\project\myPortfolio\src\assets\resume\general_Resume.pdf
                 download="Siddhesh-Talawadekar-CV.pdf"
                 className="bg-red-500 text-white py-3 px-6 rounded font-bold hover:bg-red-600 transition-colors duration-300"
               >

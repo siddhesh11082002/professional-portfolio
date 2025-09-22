@@ -9,3 +9,7 @@ body {
     background-color: #050505;
     background-image: radial-gradient(circle at top left, rgba(231, 76, 60, 0.1), transparent 30%), radial-gradient(circle at bottom right, rgba(231, 76, 60, 0.1), transparent 30%);
 }
+
+html {
+  scroll-behavior: smooth;
+}

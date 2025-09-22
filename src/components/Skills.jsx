@@ -1,125 +1,203 @@
-import React from 'react';
-import SectionHeader from './SectionHeader';
-import useCountUp from '../hooks/useCountUp';
-import useInView from '../hooks/useInView';
+import React, { useState } from 'react';
 
-// --- Helper Component for Skill Logos ---
-const SkillLogo = ({ name }) => {
-  const logos = {
-    Java: (
-      <g transform="translate(2, 2)">
-        <path fill="#F89820" d="M20.4,9.2c-0.4-1.2-1.3-2-2.5-2.2c-0.8-0.1-1.6,0-2.3,0.4c-0.8,0.4-1.4,1.1-1.7,2c-0.5,1.4,0,3,1.1,4 c1.3,1.2,3.3,1.3,4.8,0.4c0.1,0,0.2-0.1,0.2-0.2c-0.5,0.8-1.4,1.3-2.4,1.3c-1.2,0-2.2-0.7-2.6-1.8c-0.6-1.5,0.1-3.3,1.5-4.2 C17.8,8.4,19.5,8.3,20.4,9.2z" />
-        <path fill="#5382A1" d="M10.2,13.1c-1.2,0-2.4-0.2-3.5-0.6c-0.6-0.2-1-0.8-0.8-1.4c0.2-0.6,0.8-1,1.4-0.8c2.7,1,5.8,0.9,8.4-0.2 c0.6-0.2,1.2,0.1,1.4,0.8c0.2,0.6-0.1,1.2-0.8,1.4C14.6,13,12.4,13.1,10.2,13.1z" />
-        <path fill="#5382A1" d="M9.4,16.5c-1.2,0-2.4-0.2-3.5-0.6c-0.6-0.2-1-0.8-0.8-1.4c0.2-0.6,0.8-1,1.4-0.8c2.7,1,5.8,0.9,8.4-0.2 c0.6-0.2,1.2,0.1,1.4,0.8c0.2,0.6-0.1,1.2-0.8,1.4C13.8,16.3,11.6,16.5,9.4,16.5z" />
-        <path fill="#5382A1" d="M9.3,19.9c-1.2,0-2.4-0.2-3.5-0.6c-0.6-0.2-1-0.8-0.8-1.4c0.2-0.6,0.8-1,1.4-0.8c2.7,1,5.8,0.9,8.4-0.2 c0.6-0.2,1.2,0.1,1.4,0.8c0.2,0.6-0.1,1.2-0.8,1.4C13.7,19.7,11.5,19.9,9.3,19.9z" />
-        <path fill="#5382A1" d="M21.9,13.9c0.1-0.5-0.2-1-0.7-1.1c-0.5-0.1-1,0.2-1.1,0.7c-0.4,1.9-2.1,3.3-4.1,3.3c-1.2,0-2.3-0.5-3.1-1.4 c-0.4-0.4-1-0.4-1.4,0c-0.4,0.4-0.4,1,0,1.4c1.1,1.2,2.7,1.9,4.5,1.9C19.4,18.7,21.4,16.6,21.9,13.9z" />
-      </g>
-    ),
-    'Spring Boot': (
-      <path fill="#6DB33F" d="M21.3,9.4C20.6,5,16.9,2,12.4,2c-2.4,0-4.6,1-6.2,2.6C4.6,6.2,3.6,8.4,3.6,10.8c0,1.2,0.2,2.3,0.6,3.4 c-1.5,0.9-2.4,2.5-2.4,4.3c0,2.8,2.2,5,5,5h1.1c-0.1-0.5-0.1-1-0.1-1.5c0-4.4,3.6-8,8-8s8,3.6,8,8c0,0.5,0,1-0.1,1.5h1.1 c2.8,0,5-2.2,5-5C23.8,11.9,22.8,10.3,21.3,9.4z M12,12.3c-3.3,0-6,2.7-6,6s2.7,6,6,6s6-2.7,6-6S15.3,12.3,12,12.3z" />
-    ),
-    'React.js': (
-      <g>
-        <circle cx="12" cy="12" r="2" fill="#61DAFB"/>
-        <ellipse cx="12" cy="12" rx="11" ry="4.2" stroke="#61DAFB" strokeWidth="1" fill="none" transform="rotate(90 12 12)"/>
-        <ellipse cx="12" cy="12" rx="11" ry="4.2" stroke="#61DAFB" strokeWidth="1" fill="none" transform="rotate(30 12 12)"/>
-        <ellipse cx="12" cy="12" rx="11" ry="4.2" stroke="#61DAFB" strokeWidth="1" fill="none" transform="rotate(-30 12 12)"/>
-      </g>
-    ),
-    SQL: (
-      <g>
-        <path fill="#F29111" d="M5,10V7c0-1.1,1.8-2,4-2s4,0.9,4,2v3c0,1.1-1.8,2-4,2S5,11.1,5,10z"/>
-        <path fill="#5594F1" d="M13,12H5c-2.2,0-4,0.9-4,2v3c0,1.1,1.8,2,4,2h8c2.2,0,4-0.9,4-2v-3C17,12.9,15.2,12,13,12z"/>
-        <path fill="#00B9D4" d="M13,5H5C2.8,5,1,5.9,1,7v3c0,1.1,1.8,2,4,2h8c2.2,0,4-0.9,4-2V7C17,5.9,15.2,5,13,5z"/>
-        <path fill="#E4E7EB" d="M23,12h-4v7h4c0-1.1-1.8-2-4-2s4-0.9,4-2V12z M19,5v5h4V7c0-1.1-1.8-2-4-2S19,5.9,19,7V5z"/>
-      </g>
-    ),
-  };
-  return <g transform="scale(4.5) translate(9, 9)">{logos[name]}</g>;
-};
+const SectionHeader = ({ subtitle, title }) => (
+  <div className="text-center">
+    <p className="text-red-400 text-sm font-semibold tracking-widest uppercase mb-2">{subtitle}</p>
+    <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+      {title}
+    </h2>
+  </div>
+);
 
-// --- Helper Component for the Circle Graphic ---
-const SkillCircle = ({ skillName, percentage, logoName, delay, startAnimation }) => {
-  const radius = 80;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (percentage / 100) * circumference;
-  const animatedPercentage = useCountUp(percentage, 1500, startAnimation);
-
-  return (
-    <div
-      className={`
-        flex flex-col items-center p-4 bg-gray-900/50 backdrop-blur-sm 
-        border border-gray-700/50 rounded-2xl shadow-lg 
-        transition-all duration-300 hover:border-red-500/70 
-        hover:shadow-red-500/20 hover:-translate-y-2 group
-        ${startAnimation ? 'animate-fadeInUp' : 'opacity-0'}
-      `}
-      style={{ animationDelay: `${delay}s` }}
-    >
-      <div className="relative w-44 h-44">
-        <svg className="w-full h-full" viewBox="0 0 200 200">
-          <defs>
-            <linearGradient id="redGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#EF4444" />
-              <stop offset="100%" stopColor="#F97316" />
-            </linearGradient>
-          </defs>
-          <g className="text-white opacity-10 transition-opacity duration-300 group-hover:opacity-20">
-            <SkillLogo name={logoName} />
-          </g>
-          <circle className="text-gray-800" strokeWidth="10" stroke="currentColor" fill="transparent" r={radius} cx="100" cy="100" />
-          <circle
-            strokeWidth="10"
-            strokeDasharray={circumference}
-            strokeLinecap="round"
-            stroke="url(#redGradient)"
-            fill="transparent"
-            r={radius}
-            cx="100"
-            cy="100"
-            transform="rotate(-90 100 100)"
-            style={{
-              strokeDashoffset: startAnimation ? offset : circumference,
-              transition: 'stroke-dashoffset 1.5s ease-out',
-            }}
-          />
-          <text x="50%" y="50%" textAnchor="middle" dy=".3em" className="text-4xl font-bold fill-current text-white">
-            {`${animatedPercentage}%`}
-          </text>
-        </svg>
-      </div>
-      <p className="mt-4 text-xl font-semibold text-white">{skillName}</p>
-    </div>
-  );
-};
-
-// --- Main Skills Component ---
 const Skills = () => {
-  const [ref, isInView] = useInView({ threshold: 0.1 });
-  const skillsList = [
-    { name: 'Java', percentage: 90, logo: 'Java' },
-    { name: 'Spring Boot', percentage: 85, logo: 'Spring Boot' },
-    { name: 'React.js', percentage: 85, logo: 'React.js' },
-    { name: 'SQL', percentage: 80, logo: 'SQL' },
-  ];
+  const [hoveredSkill, setHoveredSkill] = useState(null);
+
+  // Skills with logos and bg colors (from file one)
+  const skillCategories = {
+    languages: {
+      title: 'Languages',
+      color: 'from-blue-500 to-cyan-500',
+      skills: [
+        { name: 'Java', logo: '☕', bgColor: 'bg-orange-600' },
+        { name: 'SQL', logo: '🗄️', bgColor: 'bg-blue-600' },
+        { name: 'JavaScript', logo: '🟨', bgColor: 'bg-yellow-500' },
+        { name: 'HTML/CSS', logo: '🌐', bgColor: 'bg-orange-500' },
+        { name: 'Shell Script', logo: '⚡', bgColor: 'bg-gray-700' }
+      ]
+    },
+    frameworks: {
+      title: 'Frameworks & Libraries',
+      color: 'from-green-500 to-emerald-500',
+      skills: [
+        { name: 'Spring Boot', logo: '🍃', bgColor: 'bg-green-600' },
+        { name: 'Spring Security', logo: '🔒', bgColor: 'bg-green-700' },
+        { name: 'PHP', logo: '🐘', bgColor: 'bg-purple-600' },
+        { name: 'React.js', logo: '⚛️', bgColor: 'bg-blue-500' },
+        { name: 'Bootstrap', logo: '🅱️', bgColor: 'bg-purple-700' }
+      ]
+    },
+    tools: {
+      title: 'Tools & Platforms',
+      color: 'from-purple-500 to-pink-500',
+      skills: [
+        { name: 'Git', logo: '📝', bgColor: 'bg-orange-600' },
+        { name: 'GitHub', logo: '🐙', bgColor: 'bg-gray-800' },
+        { name: 'Postman', logo: '📮', bgColor: 'bg-orange-500' },
+        { name: 'Netlify', logo: '🌐', bgColor: 'bg-teal-500' },
+        { name: 'MySQL', logo: '🐬', bgColor: 'bg-blue-600' },
+        { name: 'PostgreSQL', logo: '🐘', bgColor: 'bg-blue-700' }
+      ]
+    }
+  };
+
+  const allSkills = Object.values(skillCategories).flatMap(category => category.skills);
+  const duplicatedSkills = [...allSkills, ...allSkills, ...allSkills];
 
   return (
-    <section id="strength" className="bg-black text-white py-20 sm:py-32 overflow-hidden">
-      <div className="container mx-auto px-6 text-center">
-        <SectionHeader subtitle="MY SKILLS" title="EXPERT IN" />
-        <div ref={ref} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
-          {skillsList.map((skill, index) => (
-            <SkillCircle
-              key={skill.name}
-              skillName={skill.name}
-              percentage={skill.percentage}
-              logoName={skill.logo}
-              delay={index * 0.15}
-              startAnimation={isInView}
-            />
+    <section id="skills" className="relative bg-black text-white py-20 overflow-hidden">
+      {/* Animated background */}
+      <div className="absolute inset-0 opacity-5">
+        <div className="absolute top-10 left-10 w-72 h-72 bg-red-500 rounded-full mix-blend-multiply filter blur-3xl animate-pulse"></div>
+        <div className="absolute top-40 right-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl animate-pulse animation-delay-2000"></div>
+        <div className="absolute bottom-10 left-1/2 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl animate-pulse animation-delay-4000"></div>
+      </div>
+
+      <div className="container mx-auto max-w-6xl px-4 relative z-10">
+        <SectionHeader subtitle="MY SKILLS" title="TECHNICAL EXPERTISE" />
+
+        {/* Horizontally scrolling part from File One */}
+        <div className="mt-16 relative w-full">
+          <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-black/90 to-transparent z-10 pointer-events-none"></div>
+          <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-black/90 to-transparent z-10 pointer-events-none"></div>
+
+          {/* First marquee row */}
+          <div className="w-full overflow-hidden py-6">
+            <div className="flex animate-marquee" style={{ width: 'max-content' }}>
+              {duplicatedSkills.map((skill, index) => (
+                <div
+                  key={`row1-${index}`}
+                  className="flex-shrink-0 mx-3 flex items-center space-x-3 px-5 py-4 bg-gradient-to-r from-gray-900 to-gray-800 rounded-xl border border-gray-600 hover:border-red-400 hover:shadow-lg hover:shadow-red-400/20 transition-all duration-300 transform hover:scale-105 cursor-pointer relative overflow-hidden group min-w-fit"
+                  onMouseEnter={() => setHoveredSkill(`${skill.name}-${index}`)}
+                  onMouseLeave={() => setHoveredSkill(null)}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 to-red-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
+
+                  <div className={`relative z-10 w-9 h-9 ${skill.bgColor} rounded-full flex items-center justify-center text-base font-bold transform group-hover:rotate-12 transition-transform duration-300 flex-shrink-0`}>
+                    {skill.logo}
+                  </div>
+
+                  <span className="relative z-10 text-base font-medium text-nowrap">{skill.name}</span>
+
+                  {hoveredSkill === `${skill.name}-${index}` && (
+                    <div className="absolute inset-0 border border-red-400 rounded-xl animate-ping"></div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Second marquee row (reverse direction) */}
+          <div className="w-full overflow-hidden py-6">
+            <div className="flex animate-marquee-reverse" style={{ width: 'max-content' }}>
+              {[...duplicatedSkills].reverse().map((skill, index) => (
+                <div
+                  key={`row2-${index}`}
+                  className="flex-shrink-0 mx-3 flex items-center space-x-3 px-5 py-4 bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl border border-gray-600 hover:border-blue-400 hover:shadow-lg hover:shadow-blue-400/20 transition-all duration-300 transform hover:scale-105 cursor-pointer relative overflow-hidden group min-w-fit"
+                  onMouseEnter={() => setHoveredSkill(`${skill.name}-reverse-${index}`)}
+                  onMouseLeave={() => setHoveredSkill(null)}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-blue-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
+
+                  <div className={`relative z-10 w-9 h-9 ${skill.bgColor} rounded-full flex items-center justify-center text-base font-bold transform group-hover:-rotate-12 transition-transform duration-300 flex-shrink-0`}>
+                    {skill.logo}
+                  </div>
+
+                  <span className="relative z-10 text-base font-medium text-nowrap">{skill.name}</span>
+
+                  {hoveredSkill === `${skill.name}-reverse-${index}` && (
+                    <div className="absolute inset-0 border border-blue-400 rounded-xl animate-ping"></div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Skill Categories & Stats from File Two */}
+        <div className="mt-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {Object.entries(skillCategories).map(([key, category], categoryIndex) => (
+            <div
+              key={key}
+              className="group relative bg-gray-900/30 backdrop-blur-sm p-8 rounded-2xl border border-gray-700/50 hover:border-gray-600 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl"
+              style={{ animationDelay: `${categoryIndex * 200}ms` }}
+            >
+              <div className={`absolute inset-0 bg-gradient-to-br ${category.color} opacity-0 group-hover:opacity-5 transition-opacity duration-500 rounded-2xl`}></div>
+
+              <div className="relative z-10">
+                <h3 className={`text-2xl font-bold mb-6 bg-gradient-to-r ${category.color} bg-clip-text text-transparent`}>
+                  {category.title}
+                </h3>
+
+                <div className="flex flex-wrap gap-3">
+                  {category.skills.map((skill, index) => (
+                    <div
+                      key={skill.name}
+                      className="group/skill relative px-4 py-2 bg-gray-800/80 backdrop-blur-sm rounded-full border border-gray-700 hover:border-gray-500 transition-all duration-300 cursor-pointer transform hover:scale-110"
+                      style={{ animationDelay: `${(categoryIndex * 100) + (index * 50)}ms` }}
+                    >
+                      <div className={`absolute inset-0 bg-gradient-to-r ${category.color} opacity-0 group-hover/skill:opacity-10 transition-opacity duration-300 rounded-full`}></div>
+
+                      <span className="relative z-10 text-sm font-medium text-gray-300 group-hover/skill:text-white transition-colors duration-300">
+                        {skill.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className={`absolute top-0 right-0 w-16 h-16 bg-gradient-to-br ${category.color} opacity-10 rounded-bl-full`}></div>
+            </div>
           ))}
         </div>
+
+        <div className="mt-16 text-center">
+          <div className="inline-flex items-center justify-center space-x-8 bg-gray-900/50 backdrop-blur-sm rounded-full px-8 py-4 border border-gray-700">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-red-400">{allSkills.length}+</div>
+              <div className="text-sm text-gray-400">Technologies</div>
+            </div>
+            <div className="w-px h-8 bg-gray-600"></div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-blue-400">3</div>
+              <div className="text-sm text-gray-400">Categories</div>
+            </div>
+            <div className="w-px h-8 bg-gray-600"></div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-400">∞</div>
+              <div className="text-sm text-gray-400">Learning</div>
+            </div>
+          </div>
+        </div>
       </div>
+
+      <style jsx>{`
+        @keyframes marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-33.33%); }
+        }
+        @keyframes marquee-reverse {
+          0% { transform: translateX(-33.33%); }
+          100% { transform: translateX(0); }
+        }
+        .animate-marquee {
+          animation: marquee 30s linear infinite;
+        }
+        .animate-marquee-reverse {
+          animation: marquee-reverse 30s linear infinite;
+        }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+      `}</style>
     </section>
   );
 };
